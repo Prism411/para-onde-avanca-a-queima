@@ -1,0 +1,10 @@
+dados/
+cache*/
+resultados/
+*.parquet
+*.npz
+*.npy
+*.pt
+__pycache__/
+.venv/
+.env

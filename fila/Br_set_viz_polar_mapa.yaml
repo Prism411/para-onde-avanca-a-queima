@@ -1,0 +1,14 @@
+id: Br_set_viz_polar_mapa
+tarefa: B
+ramos: [pontos, viz, mapa]
+pontos_tipo: set
+polar: true
+rel_ang: true
+lam_csl: 1.0
+csl_sigma: 0.8
+h: 128
+lr: 0.001
+epocas: 30
+paciencia: 6
+cap_linhas: 1500
+conjunto: estrito
