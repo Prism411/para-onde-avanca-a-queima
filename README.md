@@ -19,7 +19,11 @@
 <p align="center">
   Final project for <b>SCC5977 · Machine Learning for Time Series</b> (ICMC-USP, 2026)<br>
   Jáder L. de Souza Gonçalves (ICMC-USP and SEDAM-RO) · advisor: Prof. Diego Furtado Silva (ICMC-USP)<br>
-  📄 <a href="artigo/para-onde-avanca-a-queima.pdf">Paper (PDF, in Portuguese)</a>
+  🎬 <a href="https://youtu.be/0vVRFYJq-Ug">Video presentation (YouTube, in Portuguese)</a> · 📄 <a href="artigo/para-onde-avanca-a-queima.pdf">Paper (PDF, in Portuguese)</a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/0vVRFYJq-Ug"><img src="https://img.youtube.com/vi/0vVRFYJq-Ug/maxresdefault.jpg" width="640" alt="Video presentation on YouTube"></a>
 </p>
 
 ---
