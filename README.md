@@ -1,145 +1,150 @@
 <h1 align="center">🔥 PolarSet-C8</h1>
 
-<p align="center"><b><i>Para onde avança a queima?</i></b></p>
+<p align="center"><b><i>Where is the burn heading?</i></b></p>
 
 <p align="center">
-  Previsão da direção de expansão de focos VIIRS em Rondônia<br>com uma rede por setores e uso do solo em grade polar
+  Forecasting the expansion direction of VIIRS active-fire clusters in Rondônia, Brazil,<br>
+  with a sector network and land use on a polar grid
 </p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.6-EE4C2C?logo=pytorch&logoColor=white">
   <img alt="LightGBM" src="https://img.shields.io/badge/LightGBM-4.7-2C9F45">
-  <img alt="Dados" src="https://img.shields.io/badge/focos-VIIRS%20375%20m-F47230">
-  <img alt="Uso do solo" src="https://img.shields.io/badge/uso%20do%20solo-MapBiomas-2E7D4F">
-  <img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-223550">
+  <img alt="Data" src="https://img.shields.io/badge/active%20fires-VIIRS%20375%20m-F47230">
+  <img alt="Land use" src="https://img.shields.io/badge/land%20use-MapBiomas-2E7D4F">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-223550">
 </p>
 
 <p align="center">
-  Trabalho final de <b>SCC5977 · Aprendizado de Máquina para Séries Temporais</b> (ICMC-USP, 2026)<br>
-  Jáder L. de Souza Gonçalves (ICMC-USP e SEDAM-RO) · orientação: Prof. Diego Furtado Silva (ICMC-USP)<br>
-  📄 <a href="artigo/para-onde-avanca-a-queima.pdf">Artigo (PDF)</a>
+  Final project for <b>SCC5977 · Machine Learning for Time Series</b> (ICMC-USP, 2026)<br>
+  Jáder L. de Souza Gonçalves (ICMC-USP and SEDAM-RO) · advisor: Prof. Diego Furtado Silva (ICMC-USP)<br>
+  📄 <a href="artigo/para-onde-avanca-a-queima.pdf">Paper (PDF, in Portuguese)</a>
 </p>
 
 ---
 
-## 🎯 O problema
+## 🎯 The problem
 
-Às 06:00 (horário de Rondônia), para cada queima ativa, prever **para qual dos 8 setores de 45°** a frente da queima
-avança nas 24 h seguintes. O alvo é circular: errar para o setor vizinho é menos grave que errar para o oposto.
+At 06:00 local time (UTC−4), for each active burn, predict **which of 8 sectors of 45°** the fire front advances
+toward over the next 24 h. The target is circular: missing by a neighbouring sector is less serious than missing by the
+opposite one.
 
-<p align="center"><img src="figuras/fig1.png" width="820" alt="Uma unidade de focos, a frente, os focos novos, o deslocamento e os oito setores; à direita, os horários de cada exemplo"></p>
+<p align="center"><img src="figuras/fig1.png" width="820" alt="A fire unit, its front, the new detections, the displacement and the eight sectors; on the right, the timeline of each example"></p>
 
-- **Foco:** um ponto detectado pelo sensor VIIRS (375 m), com um círculo de 400 m que acomoda a incerteza de posição.
-- **Unidade:** focos cujos círculos se tocam; um foco isolado só abre uma unidade quando outro foco o toca.
-- **Frente:** focos da unidade nas 24 h até as 03:00, com centroide $C$; **focos novos:** os das 24 h seguintes.
-- **Alvo:** o setor que contém o deslocamento de $C$ até o centroide dos focos novos.
+- **Active fire:** a point detected by the VIIRS sensor (375 m), with a 400 m circle that absorbs the position uncertainty.
+- **Unit:** detections whose circles touch; an isolated detection only opens a unit when another one touches it.
+- **Front:** the unit's detections in the 24 h up to 03:00, with centroid $C$; **new detections:** those of the next 24 h.
+- **Target:** the sector containing the displacement from $C$ to the centroid of the new detections.
 
-## 🧠 O modelo: PolarSet-C8
+## 🧠 The model: PolarSet-C8
 
-O nome junta as três peças do modelo:
+The name combines the three building blocks of the model:
 
-| parte do nome | o que significa |
+| part of the name | meaning |
 |---|---|
-| **Polar** | o uso do solo lido numa **grade polar** em torno da queima (16 direções × 8 anéis) |
-| **Set** | a nuvem de focos tratada como um **conjunto**, com autoatenção (como no Set Transformer) |
-| **C8** | os **8 setores** de 45°, avaliados com os mesmos pesos, na ideia do grupo cíclico C8 das redes equivariantes a grupos |
+| **Polar** | land use read on a **polar grid** around the burn (16 directions × 8 rings) |
+| **Set** | the cloud of detections treated as a **set**, with self-attention (as in the Set Transformer) |
+| **C8** | the **8 sectors** of 45°, scored with the same weights, following the idea of the cyclic group C8 in group-equivariant networks |
 
-> O "C8" indica a inspiração: os oito nós de setor partilham pesos e a cabeça é uma convolução circular. A rede como
-> um todo não é equivariante a rotações, porque o ramo dos focos usa coordenadas absolutas; no artigo ela é
-> descrita como **rede por setores**.
+> "C8" names the inspiration: the eight sector nodes share weights and the head is a circular convolution. The network
+> as a whole is not rotation-equivariant, because the detection branch uses absolute coordinates; the paper calls it a
+> **sector network**.
 
+Instead of asking "where is this burn going?", the network asks eight questions, one per sector, with the **same
+weights**: each node looks at the burn as if its own sector were north (the **sector frame of reference**). Three
+branches feed the nodes:
 
-Em vez de perguntar "para onde a queima vai?", a rede faz oito perguntas, uma por setor, com os **mesmos pesos**:
-cada nó olha a queima como se o seu setor fosse o norte (o **referencial do setor**). Três ramos alimentam os nós:
+<p align="center"><img src="figuras/fig2.png" width="820" alt="Architecture: detection cloud, neighbourhood, polar grid and tabular attributes feed eight sector nodes linked by a circular convolution"></p>
 
-<p align="center"><img src="figuras/fig2.png" width="820" alt="Arquitetura: nuvem de focos, vizinhança, grade polar e atributos alimentam oito nós de setor ligados por uma convolução circular"></p>
-
-| ramo | o que lê |
+| branch | what it reads |
 |---|---|
-| **nuvem de focos** | até 128 focos, tratados como conjunto (autoatenção, como no Set Transformer), resumidos por setor |
-| **vizinhança** | contagem e potência dos focos por setor e por dia nos 14 dias anteriores: a série temporal de cada direção (2 × 8 × 14) |
-| **grade polar** | uso do solo do MapBiomas em 16 direções × 8 anéis (0,25 a 4 km), lido com borda circular (6 × 16 × 8) |
+| **detection cloud** | up to 128 detections, treated as a set (self-attention, as in the Set Transformer) and pooled per sector |
+| **neighbourhood** | count and radiative power of detections per sector and per day over the previous 14 days: the time series of each direction (2 × 8 × 14) |
+| **polar grid** | MapBiomas land use on 16 directions × 8 rings (0.25 to 4 km), read with circular padding (6 × 16 × 8) |
 
-A cabeça liga os oito nós em ciclo por uma convolução circular, e o treino usa um **rótulo circular suavizado**
-(errar para o vizinho custa menos) somado a uma perda multirrótulo.
+The nodes also receive the unit's tabular attributes, the same ones given to the LightGBM baseline (including land-use
+fractions per sector). The head links the eight nodes in a cycle through a circular convolution, and training uses a
+**circular smooth label** (missing by a neighbour costs less) plus a multi-label loss.
 
-<p align="center"><img src="figuras/fig3.png" width="820" alt="Construção da grade polar: grade sobre o mapa, janela 3 × 3 e tensor da unidade"></p>
+<p align="center"><img src="figuras/fig3.png" width="820" alt="Building the polar grid: grid over the map, 3 × 3 window and the unit's tensor"></p>
 
-## 📊 Resultados
+## 📊 Results
 
-Divisão por ano em que a linhagem começa: treino até 2023, validação 2024 (todas as escolhas), **teste 2025**
-(resultado principal) e **2026 prospectivo** (não usado em nenhuma decisão). Rede: média de 5 sementes.
+Split by the year each fire lineage starts: training up to 2023, validation 2024 (all model choices), **test 2025**
+(main result) and **2026 prospective** (never used for any decision). Network: mean of 5 seeds.
 
-| | acerto do setor | ±1 setor | NLL ↓ | erro angular ↓ |
+| | sector accuracy | ±1 sector | NLL ↓ | angular error ↓ |
 |---|---|---|---|---|
-| **Teste 2025 · rede por setores** | **25,9 %** | **58,4 %** | **1,903** | **68,3°** |
-| Teste 2025 · LightGBM | 18,5 % | 48,0 % | 2,016 | 79,6° |
-| Teste 2025 · climatologia | 15,1 % | 41,0 % | 2,075 | 86,0° |
-| **2026 · rede por setores** | **31,0 %** | **59,6 %** | **1,870** | **65,0°** |
-| 2026 · LightGBM | 20,2 % | 46,5 % | 2,017 | 81,7° |
-| acaso | 12,5 % | 37,5 % | 2,079 | 90° |
+| **Test 2025 · PolarSet-C8** | **25.9 %** | **58.4 %** | **1.903** | **68.3°** |
+| Test 2025 · LightGBM | 18.5 % | 48.0 % | 2.016 | 79.6° |
+| Test 2025 · climatology | 15.1 % | 41.0 % | 2.075 | 86.0° |
+| **2026 · PolarSet-C8** | **31.0 %** | **59.6 %** | **1.870** | **65.0°** |
+| 2026 · LightGBM | 20.2 % | 46.5 % | 2.017 | 81.7° |
+| chance | 12.5 % | 37.5 % | 2.079 | 90° |
 
-- Diferença para o LightGBM: **+7,4 p.p. [+4,7; +10,1]** em 2025 e **+10,8 p.p. [+8,1; +13,5]** em 2026 (IC 95 % por *bootstrap* de linhagens).
-- Ablações (validação 2024, 5 sementes por braço): o **referencial do setor** acrescenta +1,2 p.p. [+0,4; +1,9]; a **grade polar** acrescenta +0,9 p.p. [+0,1; +1,7] e reduz a NLL em 0,019.
+- Gain over LightGBM: **+7.4 pp [+4.7; +10.1]** in 2025 and **+10.8 pp [+8.1; +13.5]** in 2026 (95 % CI, bootstrap over fire lineages).
+- Ablations (validation 2024, 5 seeds per arm): the **sector frame of reference** adds +1.2 pp [+0.4; +1.9]; the **polar grid** adds +0.9 pp [+0.1; +1.7] and lowers NLL by 0.019.
 
-<p align="center"><img src="figuras/fig4.png" width="820" alt="Três exemplos reais: grade polar do uso do solo, focos de entrada, probabilidade prevista por setor e setor verdadeiro"></p>
+<p align="center"><img src="figuras/fig4.png" width="820" alt="Three real examples: polar land-use grid, input detections, predicted probability per sector and true sector"></p>
 
-<p align="center"><img src="figuras/fig5.png" width="760" alt="Acerto por faixa de deslocamento e acerto por quartil de confiança da previsão"></p>
+<p align="center"><img src="figuras/fig5.png" width="760" alt="Accuracy by displacement range and accuracy by quartile of prediction confidence"></p>
 
-O acerto cresce com o deslocamento real e com a confiança da previsão: nas queimas mais confiantes, a rede acerta
-bem mais, o que serve para ordenar as queimas do dia.
+Accuracy grows with the actual displacement and with the prediction confidence: on the most confident burns the
+network is right much more often, which helps rank the burns of the day.
 
-## 🗂️ Estrutura
+## 🗂️ Repository layout
 
-| arquivo | o que faz |
+| file | what it does |
 |---|---|
-| `fogo/cache.py` | entradas no instante da decisão (as-of 03:00): nuvem de focos, passagens, vizinhança 2 × 8 × 14 |
-| `fogo/mapa_polar.py` | grade polar do uso do solo (16 direções × 8 anéis, janela 3 × 3) |
-| `fogo/teste_injecao.py` | teste de vazamento: um foco depois das 03:00 não pode mudar nenhuma entrada |
-| `fogo/dados.py` | leitura do conjunto de dados e do cache |
-| `fogo/modelo.py` | a rede por setores (ramos, nós de setor, cabeça circular) |
-| `fogo/treino.py`, `fogo/fila.py` | treino a partir de um YAML de `fila/` e fila de experimentos |
-| `fogo/lgbm.py` | LightGBM de referência |
-| `fogo/metricas.py`, `fogo/numeros_artigo.py` | métricas, *bootstrap* por linhagem e os números do artigo |
-| `fogo/fig4_tikz.py` | Figura 4 gerada a partir das previsões |
-| `fila/Br_set_viz_polar_mapa.yaml` | o modelo do artigo; `Br_set_viz_polar.yaml` (sem a grade), `B_pt.yaml` e `Br_pt.yaml` (ablação do referencial) |
+| `fogo/cache.py` | inputs as of the decision time (03:00): detection cloud, satellite passes, 2 × 8 × 14 neighbourhood |
+| `fogo/mapa_polar.py` | polar land-use grid (16 directions × 8 rings, 3 × 3 window) |
+| `fogo/teste_injecao.py` | leakage test: a detection after 03:00 must not change any input |
+| `fogo/dados.py` | reading the dataset and the cache |
+| `fogo/modelo.py` | the sector network (branches, sector nodes, circular head) |
+| `fogo/treino.py`, `fogo/fila.py` | training from a YAML in `fila/` and the experiment queue |
+| `fogo/lgbm.py` | LightGBM baseline |
+| `fogo/metricas.py`, `fogo/numeros_artigo.py` | metrics, lineage bootstrap and the paper's numbers |
+| `fogo/fig4_tikz.py` | Figure 4 generated from the predictions |
+| `fila/Br_set_viz_polar_mapa.yaml` | the paper's model; `Br_set_viz_polar.yaml` (no polar grid), `B_pt.yaml` and `Br_pt.yaml` (sector-frame ablation) |
 
-## ▶️ Como rodar
+Code comments and identifiers are in Portuguese.
+
+## ▶️ How to run
 
 ```bash
 uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r requirements.txt
-python -m fogo.cache --pacote dados/fogo-ro-v1.1.0 --saida cache       # entradas as-of
-python -m fogo.teste_injecao --pacote dados/fogo-ro-v1.1.0             # sem vazamento do futuro
-python -m fogo.lgbm                                                    # referência (CPU)
-python -m fogo.treino fila/Br_set_viz_polar_mapa.yaml --semente 0      # o modelo do artigo (GPU)
-python -m fogo.numeros_artigo                                          # tabelas e números do artigo
+python -m fogo.cache --pacote dados/fogo-ro-v1.1.0 --saida cache       # inputs as of 03:00
+python -m fogo.teste_injecao --pacote dados/fogo-ro-v1.1.0             # no leakage from the future
+python -m fogo.lgbm                                                    # baseline (CPU)
+python -m fogo.treino fila/Br_set_viz_polar_mapa.yaml --semente 0      # the paper's model (GPU)
+python -m fogo.numeros_artigo                                          # tables and numbers of the paper
 ```
 
-Protocolo: modelo e hiperparâmetros escolhidos só na validação (2024); teste (2025) e prospectivo (2026) avaliados
-uma vez, com o modelo congelado.
+Protocol: model and hyperparameters chosen on validation only (2024); test (2025) and prospective (2026) evaluated
+once, with the frozen model.
 
-## 💾 Dados
+## 💾 Data
 
-Os focos vêm do produto VIIRS 375 m (S-NPP, NOAA-20 e NOAA-21) e o uso do solo do MapBiomas (Brasil, Coleção 11;
-Bolívia e Amazônia nas bordas). O painel diário de unidades usado no treino (**FOGO-RO v1.1.0**) foi montado a partir
-do sistema PROTEGE da SEDAM-RO e **não é distribuído neste repositório**. O código espera o pacote em
-`dados/fogo-ro-v1.1.0/`.
+Active fires come from the VIIRS 375 m product (S-NPP, NOAA-20 and NOAA-21) and land use from MapBiomas (Brazil,
+Collection 11; Bolivia and Amazonia at the borders). The daily panel of fire units used for training (**FOGO-RO
+v1.1.0**) was built from SEDAM-RO's PROTEGE system and is **not distributed in this repository**. The code expects
+the package at `dados/fogo-ro-v1.1.0/`.
 
-## 🙏 Agradecimentos
+## 🙏 Acknowledgements
 
-Ao Programa Queimadas do **INPE**, que, pelo BDQueimadas, disponibiliza os focos de queima, o risco de fogo e os dias
-sem chuva; à **SEDAM-RO** e ao **PROTEGE**, sistema de monitoramento de queimadas de Rondônia, onde este trabalho vai
-ser implantado.
+To INPE's Programa Queimadas, which, through BDQueimadas, provides the active fires, the fire-risk index and the
+dry-day counts; to **SEDAM-RO** and **PROTEGE**, Rondônia's wildfire monitoring system, where this work will be
+deployed.
 
-## 📚 Como citar
+## 📚 How to cite
 
 ```bibtex
 @misc{goncalves2026direcao,
   author = {Gon{\c{c}}alves, J{\'a}der L. de Souza and Silva, Diego Furtado},
   title  = {Para onde avança a queima? Previsão da direção de expansão de focos {VIIRS} em {Rondônia}
             com uma rede por setores e uso do solo em grade polar},
-  note   = {Trabalho final de SCC5977, ICMC-USP},
+  note   = {Final project, SCC5977, ICMC-USP},
   year   = {2026}
 }
 ```
