@@ -1,0 +1,22 @@
+% Estilo comum das figuras (paleta do ICMC, como no artigo de SCC5882)
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathreplacing}
+\definecolor{usoFloresta}{HTML}{2E7D4F}
+\definecolor{usoSavana}{HTML}{A8D5A2}
+\definecolor{usoPastagem}{HTML}{F2E2B8}
+\definecolor{usoAgricultura}{HTML}{F4B860}
+\definecolor{usoMosaico}{HTML}{C3A6D8}
+\definecolor{usoNaoComb}{HTML}{6AA6D6}
+\definecolor{cardFundo}{HTML}{F3F5F8}
+\definecolor{focoNovo}{HTML}{F47230}
+\tikzset{
+  card/.style={rounded corners=6pt,fill=cardFundo,draw=none},
+  cardDestaque/.style={rounded corners=6pt,fill=propostaclaro,draw=redeGum,line width=1.1pt},
+  num/.style={circle,fill=icmcescuro,text=white,font=\sffamily\bfseries\scriptsize,inner sep=1.2pt,minimum size=4.2mm},
+  numDestaque/.style={num,fill=redeGum},
+  titulo/.style={font=\sffamily\bfseries\small,text=icmcescuro},
+  tituloDestaque/.style={font=\sffamily\bfseries\small,text=redeGum},
+  rotulo/.style={font=\sffamily\scriptsize,text=icmc,align=center},
+  seta/.style={-{Stealth[length=2.4mm]},line width=1pt,icmc},
+  setaGrossa/.style={-{Stealth[length=3mm]},line width=1.6pt,icmcescuro},
+}
+\definecolor{petala}{HTML}{D6336C}

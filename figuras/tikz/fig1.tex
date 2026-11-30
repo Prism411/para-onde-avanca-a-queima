@@ -1,0 +1,47 @@
+% Figura 1: a tarefa (definições da Seção 3.2), desenhada à mão em TikZ
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.97,every node/.style={transform shape}]
+% ---- painel da esquerda: a unidade e o alvo
+\fill[card] (-3.3,-3.05) rectangle (4.7,3.35);
+\node[num] at (-2.95,3.0) {1};
+\node[titulo,anchor=west] at (-2.65,3.0) {A unit and its target};
+\begin{scope}[shift={(-0.75,-0.15)}]
+  \fill[propostaclaro] (0,0) -- (67.5:2.1) arc[start angle=67.5,end angle=112.5,radius=2.1] -- cycle;
+  \fill[propostaclaro] (0,0) -- (-22.5:2.1) arc[start angle=-22.5,end angle=22.5,radius=2.1] -- cycle;
+  \fill[redeGum!70] (0,0) -- (22.5:2.1) arc[start angle=22.5,end angle=67.5,radius=2.1] -- cycle;
+  \foreach \a in {22.5,67.5,...,337.5} \draw[icmclinha,line width=0.5pt] (0,0) -- (\a:2.1);
+  \draw[icmclinha,line width=0.5pt] (0,0) circle (2.1);
+  \foreach \t/\a in {N/90,NE/45,E/0,SE/-45,S/-90,SW/-135,W/180,NW/135}
+    \node[font=\sffamily\scriptsize\bfseries,text=icmc] at (\a:2.38) {\t};
+  \foreach \x/\y in {-0.5/-0.3,-0.3/-0.08,-0.12/-0.36,0.04/-0.13,0.22/0.05,-0.52/0.05,-0.27/0.27,0.09/0.22,0.3/-0.22,-0.04/0.44}
+    \fill[icmcescuro] (\x,\y) circle (0.07);
+  \draw[icmcescuro,densely dashed,line width=0.6pt] (0,0) circle (0.38);
+  \foreach \x/\y in {0.8/1.0,1.0/1.22,0.88/1.4,1.18/1.05,1.1/1.48,0.72/1.26}
+    \fill[focoNovo] (\x,\y) circle (0.08);
+  \draw[setaGrossa] (0,0) -- (0.95,1.24);
+  \fill[white] (0,0) circle (0.1); \draw[icmcescuro,line width=1pt] (0,0) circle (0.1);
+  \node[font=\sffamily\bfseries\small,text=icmcescuro] at (-0.3,-0.58) {$C$};
+  \draw[focoNovo,line width=1pt] (0.95,1.24) circle (0.1);
+\end{scope}
+% legenda do painel 1
+\begin{scope}[shift={(2.0,1.9)}]
+  \fill[icmcescuro] (0,0) circle (0.07); \node[rotulo,anchor=west,align=left] at (0.2,0) {front: detections of the\\\janelaFrenteH{}~h up to 03:00};
+  \fill[focoNovo] (0,-0.85) circle (0.08); \node[rotulo,anchor=west,align=left] at (0.2,-0.85) {new detections of the\\next \janelaFrenteH{}~h};
+  \draw[setaGrossa] (-0.15,-1.7) -- (0.15,-1.7); \node[rotulo,anchor=west,align=left] at (0.2,-1.7) {displacement};
+  \draw[icmcescuro,densely dashed,line width=0.6pt] (0,-2.4) circle (0.12); \node[rotulo,anchor=west,align=left] at (0.2,-2.4) {resolution limit};
+  \fill[redeGum!70] (-0.12,-3.18) rectangle ++(0.24,0.2); \node[rotulo,anchor=west,align=left] at (0.2,-3.08) {true sector};
+  \fill[propostaclaro] (-0.12,-3.78) rectangle ++(0.24,0.2); \node[rotulo,anchor=west,align=left] at (0.2,-3.68) {neighbouring sectors};
+\end{scope}
+% ---- painel da direita: horários
+\fill[card] (4.9,-3.05) rectangle (10.1,3.35);
+\node[num] at (5.25,3.0) {2};
+\node[titulo,anchor=west] at (5.55,3.0) {Timeline of each example};
+\draw[line width=1.4pt,icmclinha] (6.1,2.2) -- (6.1,-2.55);
+\foreach \y/\h/\t/\c in {2.2/00:00 to 03:00/VIIRS night passes/icmc,
+                         0.9/03:00/inputs end: front and cloud/icmcescuro,
+                         -0.4/06:00/sector forecast/redeGum,
+                         -1.7/until 03:00 next day/new-detection window/focoNovo} {
+  \fill[\c] (6.1,\y) circle (0.14);
+  \node[font=\sffamily\bfseries\scriptsize,text=\c,anchor=west] at (6.4,\y+0.2) {\h};
+  \node[rotulo,anchor=west] at (6.4,\y-0.25) {\t};
+}
+\end{tikzpicture}

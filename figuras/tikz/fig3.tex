@@ -1,0 +1,59 @@
+% Figura 3: construção da grade polar, desenhada à mão em TikZ (ilustração; os casos reais estão na Figura 4)
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.97,every node/.style={transform shape}]
+% ---- painel 1: mapa de uso do solo com a grade por cima
+\fill[card] (-2.9,-2.85) rectangle (2.9,3.2);
+\node[num] at (-2.55,2.85) {1};
+\node[titulo,anchor=west] at (-2.25,2.85) {Grid over the map};
+\begin{scope}
+  \clip (0,0) circle (2.2);
+  \fill[usoFloresta] (-2.3,-2.3) rectangle (2.3,2.3);
+  \fill[usoPastagem] (-2.3,-0.4) .. controls (-0.8,-0.1) and (0.4,-0.9) .. (2.3,-0.5) -- (2.3,-2.3) -- (-2.3,-2.3) -- cycle;
+  \fill[usoPastagem] (-0.25,0.2) .. controls (0.2,0.8) and (0.5,1.6) .. (0.75,2.3) -- (1.25,2.3) .. controls (0.95,1.4) and (0.6,0.6) .. (0.2,-0.1) -- cycle;
+  \fill[usoMosaico] (-1.7,0.9) circle (0.45);
+  \fill[usoAgricultura] (1.2,-1.5) rectangle (2.3,-0.9);
+\end{scope}
+\foreach \r in {0.275,0.55,...,2.2} \draw[white,line width=0.35pt] (0,0) circle (\r);
+\foreach \a in {0,22.5,...,337.5} \draw[white,line width=0.35pt] (0,0) -- (\a:2.2);
+% par de direções de um setor (NE) realçado
+\draw[redeGum,line width=1.4pt] (0,0) -- (22.5:2.2) arc[start angle=22.5,end angle=67.5,radius=2.2] -- cycle;
+\draw[redeGum,line width=0.6pt,densely dashed] (0,0) -- (45:2.2);
+% uma célula e a sua janela 3 x 3
+\fill[white,opacity=0.85] ({112.5+11.25}:1.65) circle (0.16);
+\foreach \i in {-1,0,1} \foreach \j in {-1,0,1}
+  \draw[icmcescuro,line width=0.3pt] ($({112.5+11.25}:1.65)+(\i*0.07-0.035,\j*0.07-0.035)$) rectangle ++(0.07,0.07);
+\fill[icmcescuro] (0,0) circle (0.07);
+\node[font=\sffamily\bfseries\scriptsize,text=icmcescuro] at (0.18,-0.2) {$C$};
+\node[rotulo,anchor=north] at (0,-2.3) {16 directions $\times$ 8 rings, 0.25 to 4~km};
+% ---- painel 2: a janela vira frações
+\fill[card] (3.2,-2.85) rectangle (7.5,3.2);
+\node[num] at (3.55,2.85) {2};
+\node[titulo,anchor=west] at (3.85,2.85) {$3\times3$ window};
+\begin{scope}[shift={(4.55,0.65)}]
+  \foreach \i/\j/\c in {0/0/usoFloresta,1/0/usoFloresta,2/0/usoPastagem,0/1/usoFloresta,1/1/usoPastagem,2/1/usoPastagem,0/2/usoMosaico,1/2/usoFloresta,2/2/usoPastagem}
+    \fill[\c] (\i*0.55,\j*0.55) rectangle ++(0.5,0.5);
+\end{scope}
+\draw[seta] (5.35,0.45) -- (5.35,-0.25);
+\foreach \k/\c/\f/\t in {0/usoFloresta/4/forest,1/usoPastagem/4/pasture,2/usoMosaico/1/mosaic} {
+  \fill[\c] (3.6,-0.75-\k*0.5) rectangle ++(\f*0.45,0.32);
+  \node[rotulo,anchor=west] at (3.65+\f*0.45,-0.59-\k*0.5) {\f/9 \t};
+}
+% ---- painel 3: tensor e leitura circular
+\fill[cardDestaque] (7.8,-2.85) rectangle (12.0,3.2);
+\node[numDestaque] at (8.15,2.85) {3};
+\node[tituloDestaque,anchor=west] at (8.45,2.85) {Unit tensor};
+\foreach \l/\c in {5/usoNaoComb,4/usoMosaico,3/usoAgricultura,2/usoPastagem,1/usoSavana,0/usoFloresta}
+  \fill[\c,draw=white,line width=0.6pt] (8.45+\l*0.12,-0.05+\l*0.12) rectangle ++(2.4,1.4);
+\node[rotulo,anchor=north] at (9.9,-0.25) {6 groups $\times$ 16 directions\\$\times$ 8 rings};
+\draw[redeGum,line width=1pt,-{Stealth[length=2mm]}] (8.5,-1.35) .. controls (8.9,-2.0) and (11.0,-2.0) .. (11.4,-1.35);
+\node[rotulo,text=redeGum] at (9.9,-2.25) {circular padding in direction:};
+\node[rotulo,text=redeGum] at (9.9,-2.55) {rotate $45^\circ$ = shift 2 columns};
+% legenda das cores (duas linhas de três itens, espaçamento fixo)
+\foreach \k/\c/\t in {0/usoFloresta/forest,1/usoSavana/savanna and grassland,2/usoPastagem/pasture} {
+  \fill[\c] (-1.2+\k*4.2,-3.3) rectangle ++(0.25,0.18);
+  \node[rotulo,anchor=west] at (-0.9+\k*4.2,-3.21) {\t};
+}
+\foreach \k/\c/\t in {0/usoAgricultura/agriculture,1/usoMosaico/mosaic of uses,2/usoNaoComb/non-flammable} {
+  \fill[\c] (-1.2+\k*4.2,-3.7) rectangle ++(0.25,0.18);
+  \node[rotulo,anchor=west] at (-0.9+\k*4.2,-3.61) {\t};
+}
+\end{tikzpicture}
