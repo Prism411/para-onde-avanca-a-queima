@@ -1,7 +1,9 @@
-<h1 align="center">🔥 Para onde avança a queima?</h1>
+<h1 align="center">🔥 PolarSet-C8</h1>
+
+<p align="center"><b><i>Para onde avança a queima?</i></b></p>
 
 <p align="center">
-  <b>Previsão da direção de expansão de focos VIIRS em Rondônia<br>com uma rede por setores e uso do solo em grade polar</b>
+  Previsão da direção de expansão de focos VIIRS em Rondônia<br>com uma rede por setores e uso do solo em grade polar
 </p>
 
 <p align="center">
@@ -33,7 +35,20 @@ avança nas 24 h seguintes. O alvo é circular: errar para o setor vizinho é me
 - **Frente:** focos da unidade nas 24 h até as 03:00, com centroide $C$; **focos novos:** os das 24 h seguintes.
 - **Alvo:** o setor que contém o deslocamento de $C$ até o centroide dos focos novos.
 
-## 🧠 A proposta: uma rede por setores
+## 🧠 O modelo: PolarSet-C8
+
+O nome junta as três peças do modelo:
+
+| parte do nome | o que significa |
+|---|---|
+| **Polar** | o uso do solo lido numa **grade polar** em torno da queima (16 direções × 8 anéis) |
+| **Set** | a nuvem de focos tratada como um **conjunto**, com autoatenção (como no Set Transformer) |
+| **C8** | os **8 setores** de 45°, avaliados com os mesmos pesos, na ideia do grupo cíclico C8 das redes equivariantes a grupos |
+
+> O "C8" indica a inspiração: os oito nós de setor partilham pesos e a cabeça é uma convolução circular. A rede como
+> um todo não é equivariante a rotações, porque o ramo dos focos usa coordenadas absolutas; no artigo ela é
+> descrita como **rede por setores**.
+
 
 Em vez de perguntar "para onde a queima vai?", a rede faz oito perguntas, uma por setor, com os **mesmos pesos**:
 cada nó olha a queima como se o seu setor fosse o norte (o **referencial do setor**). Três ramos alimentam os nós:
