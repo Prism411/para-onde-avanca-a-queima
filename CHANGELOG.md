@@ -7,6 +7,8 @@
 - `sem_setor` ablation option in training and its config.
 - Evaluation scripts `fogo/t82_avaliar.py` and `fogo/t86_avaliar.py` (validation only).
 - `fila/README.md` documenting the config keys; `CITATION.cff`.
+- Config tests (`tests/`) running on GitHub Actions.
+- Dependencies pinned to the versions used in training.
 
 ## 1.0.0 · 2026-11-30
 - Code of the paper: data cache as of 03:00, leakage test, LightGBM baseline, the sector network and the paper's
