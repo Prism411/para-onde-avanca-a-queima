@@ -130,6 +130,8 @@ the weights (**EMA 0.998**). Config: `fila/Br_set_viz_polar_mapa_sig05ema.yaml`.
 | `fogo/metricas.py`, `fogo/numeros_artigo.py` | metrics, lineage bootstrap and the paper's numbers |
 | `fogo/fig4_tikz.py` | Figure 4 generated from the predictions |
 | `fila/Br_set_viz_polar_mapa.yaml` | the paper's model; `Br_set_viz_polar.yaml` (no polar grid), `B_pt.yaml` and `Br_pt.yaml` (sector-frame ablation) |
+| `fila/Br_set_viz_polar_mapa_sig05ema.yaml` | v2 (deployment); `_sig04ema` is the v2.1 candidate, `_semsetor` drops the per-sector land use |
+| `fogo/t82_avaliar.py`, `fogo/t86_avaliar.py` | σ × EMA ablation and paper model × v2 × v2.1 on validation |
 
 Code comments and identifiers are in Portuguese.
 
