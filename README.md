@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Prism411/para-onde-avanca-a-queima/actions/workflows/configs.yml"><img alt="configs" src="https://github.com/Prism411/para-onde-avanca-a-queima/actions/workflows/configs.yml/badge.svg"></a>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.6-EE4C2C?logo=pytorch&logoColor=white">
   <img alt="LightGBM" src="https://img.shields.io/badge/LightGBM-4.7-2C9F45">
