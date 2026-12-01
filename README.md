@@ -144,7 +144,10 @@ python -m fogo.teste_injecao --pacote dados/fogo-ro-v1.1.0             # no leak
 python -m fogo.lgbm                                                    # baseline (CPU)
 python -m fogo.treino fila/Br_set_viz_polar_mapa.yaml --semente 0      # the paper's model (GPU)
 python -m fogo.numeros_artigo                                          # tables and numbers of the paper
+python -m fogo.treino fila/Br_set_viz_polar_mapa_sig05ema.yaml --semente 0   # v2 (deployment)
 ```
+
+On a GPU with 8 GB, set `FOGO_CAP_LINHAS=600` (smaller batches); the value is recorded with each run.
 
 Protocol: model and hyperparameters chosen on validation only (2024); test (2025) and prospective (2026) evaluated
 once, with the frozen model.
