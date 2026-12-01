@@ -27,7 +27,7 @@ class Preparo:
     """Padronização ajustada no treino + tensores na GPU."""
 
     def __init__(self, d, dev, extras_setor=(), usar_oof=False, mapa=False, mapa_hist=False, mapa_fino=False, mapa_arr=None,
-                 fusao_precoce=False):
+                 fusao_precoce=False, sem_setor=False):
         self.d, self.dev = d, dev
         from fogo.dados import CACHE as _C
         self.mapa = torch.from_numpy(np.load(_C / ("mapa_polar_fino.npy" if mapa_fino else "mapa_polar.npy"))) if mapa else None
@@ -54,6 +54,8 @@ class Preparo:
         self.i_ang = {c: X.shape[1] + i for i, c in enumerate(self.ang_cols)}
         S = d.setor.copy()
         S[..., 9] = np.log1p(S[..., 9])       # distância à borda da floresta
+        if sem_setor:                         # T73: sem as frações de uso do solo e a borda por setor
+            S[...] = 0.0
         from fogo.dados import CACHE
         for e in extras_setor:                # features por setor extras do cache (historico, vizr...)
             if e == "ponta_ro":               # ponta só nas linhas de RO; arcos com zeros + canal indicador de RO
@@ -245,7 +247,8 @@ def rodar(cfg: dict, semente: int, dev="cuda"):
     prep = Preparo(d, dev, cfg.get("extras_setor", []),
                    usar_oof=bool(cfg.get("logit_externo") or cfg.get("prior_externo")),
                    mapa="mapa" in cfg.get("ramos", []), mapa_hist=bool(cfg.get("mapa_hist")),
-                   mapa_fino=bool(cfg.get("mapa_fino")), mapa_arr=mapa_arr, fusao_precoce=bool(cfg.get("fusao_precoce")))
+                   mapa_fino=bool(cfg.get("mapa_fino")), mapa_arr=mapa_arr, fusao_precoce=bool(cfg.get("fusao_precoce")),
+                   sem_setor=bool(cfg.get("sem_setor")))
     tarefa = cfg["tarefa"]
     y24 = torch.tensor(np.nan_to_num(d.y["toque24"], nan=0.0))
     y72 = torch.tensor(np.nan_to_num(d.y["toque72"], nan=0.0))
