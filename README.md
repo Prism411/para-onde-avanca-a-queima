@@ -97,6 +97,20 @@ Split by the year each fire lineage starts: training up to 2023, validation 2024
 Accuracy grows with the actual displacement and with the prediction confidence: on the most confident burns the
 network is right much more often, which helps rank the burns of the day.
 
+### After the paper: v2 for deployment
+
+Two training-only changes, chosen on validation 2024, make the probabilities sharper without changing the
+architecture: a narrower circular label (**σ = 0.5** sector instead of 0.8) and an exponential moving average of
+the weights (**EMA 0.998**). Config: `fila/Br_set_viz_polar_mapa_sig05ema.yaml`.
+
+| Δ v2 − paper model (5 seeds each) | validation 2024 | test 2025 | 2026 |
+|---|---|---|---|
+| NLL ↓ | −0.020 | −0.031 | −0.037 |
+
+- On the 2025 test, evaluated once after the choice, accuracy also rises by **+1.88 pp [+0.32; +3.49]**.
+- A single v2 network is about as good as the 5-seed mean of the paper model, which makes deployment cheaper.
+- The paper's numbers above are unchanged: they stay those of the frozen model.
+
 ## 🗂️ Repository layout
 
 | file | what it does |
