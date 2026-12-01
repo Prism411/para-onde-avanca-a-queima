@@ -110,6 +110,11 @@ the weights (**EMA 0.998**). Config: `fila/Br_set_viz_polar_mapa_sig05ema.yaml`.
 - On the 2025 test, evaluated once after the choice, accuracy also rises by **+1.88 pp [+0.32; +3.49]**.
 - A single v2 network is about as good as the 5-seed mean of the paper model, which makes deployment cheaper.
 - The paper's numbers above are unchanged: they stay those of the frozen model.
+- **v2.1 candidate** (σ = 0.4 + EMA, `fila/Br_set_viz_polar_mapa_sig04ema.yaml`): on validation 2024, NLL a further
+  −0.004 [−0.006; −0.002] over v2, accuracy tied (+0.16 pp [−0.29; +0.59]). Kept as a candidate until it is confirmed
+  on new data (end of the 2026 fire season).
+- The weak spots did not move with v2: **October** (end of the season) and **homogeneous landscapes** (closed
+  forest). They call for new information (rain per sector, mapped burned area), not training tweaks.
 
 ## 🗂️ Repository layout
 
